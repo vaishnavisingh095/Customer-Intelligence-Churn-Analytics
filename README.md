@@ -226,7 +226,7 @@ pip install -r requirements.txt
 ## 👩‍💻 About Me
 
 **Vaishnavi Singh**
-Aspiring Data Analyst | Business Analyst
+Aspiring Product Analyst | Business Analyst 
 
 Passionate about transforming raw customer data into 
 decisions that actually matter to a business. This project 
