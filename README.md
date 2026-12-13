@@ -1,6 +1,6 @@
 # Customer Intelligence & Churn Analytics
 ### End-to-End Customer Analytics | RFM Segmentation + 
-### Machine Learning Churn Prediction
+### RFM Segmentation + Retrospective Churn Classification
 
 > "Most businesses treat all customers the same. 
 >  This project proves why that's a costly mistake."
@@ -15,8 +15,8 @@ UK-based online gift retailer to answer three business questions:
 1. **Who are our most valuable customers?**
    → RFM segmentation across 4,338 customers
    
-2. **Which customers are about to leave?**
-   → Machine learning churn prediction (93% Recall)
+2. **What patterns are associated with historical inactivity?**
+   → Exploratory churn classification (93% recall; 37% precision on the held-out split)
    
 3. **What should the business do about it?**
    → Data-driven retention recommendations
@@ -52,11 +52,8 @@ to give customers a reasonable buffer beyond typical
 repurchase behavior — strict enough to flag genuinely 
 inactive customers, not just slow returners.
 
-**Why remove Recency from model features?**
-Recency was used to directly CREATE the churn label 
-(Recency > 180 = Churned). Including it as a model feature 
-would be data leakage — the model would be given the answer 
-key instead of learning real patterns.
+**Important modelling limitation — target/feature time alignment**
+The current target is defined from full-period Recency (>180 days), while Frequency, Monetary and Average Order Value are also calculated over that same observation period. Removing Recency alone does not prevent temporal leakage: the predictors include information from the period used to decide whether a customer churned. Therefore, the reported classifier is a retrospective association exercise, not a forecast of future churn. A valid predictive version needs a dated feature window ending at a cutoff and a separate future outcome window after that cutoff.
 
 **Why choose Logistic Regression over Random Forest?**
 Random Forest had higher overall accuracy (74% vs 65%), 
@@ -132,19 +129,14 @@ Created three behavioral features per customer:
 - 7 named segments: VIP, Loyal, Potential Loyalist, 
   At Risk, Need Attention
 
-### 4. Churn Prediction
-- Churn label: Recency > 180 days = Churned (1)
-- Features used: Frequency, Monetary, AvgOrderValue
-- Recency removed to prevent data leakage
-- Models: Logistic Regression + Random Forest
-- Both trained with class_weight='balanced' to handle 
-  80/20 class imbalance
+### 4. Retrospective Churn Classification (Not a Forecast)
+- Historical label: full-period Recency > 180 days
+- Predictors: full-period Frequency, Monetary and AvgOrderValue
+- These predictors overlap the label's observation period; temporal leakage remains possible even though Recency itself is excluded
+- Logistic Regression and Random Forest are compared as exploratory classifiers
 
-### 5. Model Evaluation & Selection
-Evaluated using Accuracy, Precision, Recall, F1-Score, 
-and Confusion Matrix. Selected Logistic Regression 
-for highest Recall (93%) — aligned with business goal 
-of catching as many churned customers as possible.
+### 5. Evaluation and Interpretation
+The balanced Logistic Regression test split reports 93% recall and 37% precision for the churn class. This means it catches many records labelled churned, but most positive flags are false positives. These metrics must not be presented as future-churn performance or used to target customers operationally. A time-based feature/label redesign is required before making predictive claims.
 
 ---
 
@@ -154,9 +146,9 @@ of catching as many churned customers as possible.
 |---------|--------|
 | Highest churn segment | Need Attention (62% churn rate) |
 | Safest segments | VIP + Loyal (~0% churn) |
-| Churned customers caught | 171 out of 183 (93% Recall) |
+| Historical churn-labelled records caught | 171 out of 183 (93% recall; 37% precision) |
 | Strongest churn predictor | Monetary Value (~45% importance) |
-| False positive opportunity | 292 active customers flagged → retention offer candidates |
+| False positives | 292 active records flagged in the retrospective test split; not validated campaign targets |
 | Revenue insight | Mean spend ₹2,054 vs median ₹674 → right-skewed, few customers drive disproportionate revenue |
 
 ---
@@ -215,8 +207,9 @@ pip install -r requirements.txt
   valid and replicable on current data
 - ~25% of transactions excluded due to missing Customer IDs 
   (guest checkouts — not usable for customer-level analysis)
-- Churn threshold (180 days) is based on data distribution, 
-  not confirmed business definition
+- Churn threshold (180 days) is based on data distribution, not a confirmed business definition
+- The current churn classifier uses full-period customer aggregates to classify a full-period recency label; it is retrospective and may contain temporal leakage
+- A forward-looking model requires transaction-level dated features before a cutoff and a churn label measured only after that cutoff
 - RFM scoring groups customers into 5 buckets — two 
   customers with identical scores may still behave 
   differently in reality
