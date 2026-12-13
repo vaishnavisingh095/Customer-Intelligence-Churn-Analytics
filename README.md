@@ -1,6 +1,5 @@
 # Customer Intelligence & Churn Analytics
-### End-to-End Customer Analytics | RFM Segmentation + 
-### RFM Segmentation + Retrospective Churn Classification
+### End-to-End Customer Analytics | RFM Segmentation + Retrospective Churn Classification
 
 > "Most businesses treat all customers the same. 
 >  This project proves why that's a costly mistake."
@@ -34,9 +33,7 @@ distinguish loyal customers from those likely to churn —
 meaning marketing budget was being spent without knowing 
 which customers actually needed attention.
 
-**This project solves that** by combining behavioral 
-segmentation with predictive modeling to tell the business 
-exactly WHO to target, WHEN, and WHY.
+This project explores behavioral segmentation and historical inactivity patterns. The current classification exercise is retrospective; it is not a validated model of future churn.
 
 ---
 
