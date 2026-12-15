@@ -1,228 +1,162 @@
 # Customer Intelligence & Churn Analytics
-### End-to-End Customer Analytics | RFM Segmentation + Retrospective Churn Classification
 
-> "Most businesses treat all customers the same. 
->  This project proves why that's a costly mistake."
+**End-to-end customer analytics using RFM segmentation and exploratory churn classification.**
 
----
+This project uses the Online Retail dataset to understand customer purchasing behaviour, identify valuable customer segments, and examine patterns associated with historical inactivity.
 
-## 🎯 Project Overview
+> **Important:** The classification model in this project is retrospective. It does not predict future churn and should not be used to select real customers for retention campaigns.
 
-This project analyzes **541,909 retail transactions** from a 
-UK-based online gift retailer to answer three business questions:
+## Project at a glance
 
-1. **Who are our most valuable customers?**
-   → RFM segmentation across 4,338 customers
-   
-2. **What patterns are associated with historical inactivity?**
-   → Exploratory churn classification (93% recall; 37% precision on the held-out split)
-   
-3. **What should the business do about it?**
-   → Data-driven retention recommendations
+| Area | What this project does |
+|---|---|
+| Data cleaning | Cleans transaction records and prepares customer-level data |
+| RFM analysis | Scores customers by Recency, Frequency and Monetary value |
+| Segmentation | Groups customers into behavioural segments |
+| Classification | Explores how customer aggregates relate to a historical inactivity label |
+| Business interpretation | Turns descriptive findings into recommendations and next steps |
 
-**Target Roles:** Data Analyst | Business Analyst | 
-                  CRM Analyst | Marketing Analyst
+**Dataset:** 541,909 transaction records from a UK-based online retailer. After cleaning, 397,884 records remain, representing 4,338 customers.
 
----
+## Business questions
 
-## 💡 Problem Statement
+1. Which customers contribute the most value?
+2. How do purchasing patterns differ across customer segments?
+3. What customer characteristics are associated with the historical inactivity label?
+4. What retention strategies could be explored and tested with more recent data?
 
-Customer retention is one of the biggest challenges in 
-e-commerce. This retailer had no systematic way to 
-distinguish loyal customers from those likely to churn — 
-meaning marketing budget was being spent without knowing 
-which customers actually needed attention.
+## Project workflow
 
-This project explores behavioral segmentation and historical inactivity patterns. The current classification exercise is retrospective; it is not a validated model of future churn.
+1. **Load and inspect data** — review transaction fields, data types and missing values.
+2. **Clean transactions** — remove records without a Customer ID, negative quantities and zero-price transactions for the customer-level analysis.
+3. **Build RFM features** — calculate:
+   - **Recency:** days since the customer's last purchase, measured against the dataset snapshot date.
+   - **Frequency:** number of unique invoices.
+   - **Monetary:** total transaction value.
+4. **Create customer segments** — use quantile-based RFM scores to group customers.
+5. **Explore historical inactivity** — define the project's inactivity label using a 180-day Recency threshold and compare Logistic Regression with other classification approaches.
+6. **Interpret results carefully** — distinguish descriptive findings from evidence that would be needed for a deployable prediction model.
 
----
+## Key analytical decisions
 
-## 🧠 Key Analytical Decisions (and Why I Made Them)
+### Why use a 180-day inactivity threshold?
 
-> This section shows the thinking behind the project — 
-> not just what was done, but why each decision was made.
+The threshold is an analytical assumption informed by the dataset's Recency distribution: 75% of customers had a Recency value of 142 days or less. The 180-day cutoff provides a buffer beyond that point. It is not a confirmed business definition of churn and should be revisited with domain knowledge and purchase-cycle data.
 
-**Why 180-day churn threshold?**
-The dataset's recency distribution showed 75% of customers 
-return within 142 days. I set 180 days as the threshold 
-to give customers a reasonable buffer beyond typical 
-repurchase behavior — strict enough to flag genuinely 
-inactive customers, not just slow returners.
+### Why use RFM segmentation?
 
-**Important modelling limitation — target/feature time alignment**
-The current target is defined from full-period Recency (>180 days), while Frequency, Monetary and Average Order Value are also calculated over that same observation period. Removing Recency alone does not prevent temporal leakage: the predictors include information from the period used to decide whether a customer churned. Therefore, the reported classifier is a retrospective association exercise, not a forecast of future churn. A valid predictive version needs a dated feature window ending at a cutoff and a separate future outcome window after that cutoff.
+RFM is interpretable and connects customer behaviour to three practical questions: how recently a customer purchased, how often they purchase, and how much they spend. It provides a useful descriptive view before applying more complex models.
 
-**Why choose Logistic Regression over Random Forest?**
-Random Forest had higher overall accuracy (74% vs 65%), 
-but Logistic Regression caught 93% of churned customers 
-vs Random Forest's 48%. In churn prediction, missing a 
-churned customer (false negative) costs more than a false 
-alarm (false positive) — so Recall matters more than 
-Accuracy. Additionally, false positives represent customers 
-who receive retention offers anyway, potentially generating 
-additional revenue rather than pure waste.
+### Why does the classifier need a major caveat?
 
-**Why use class_weight='balanced'?**
-The dataset had 80% active vs 20% churned customers. 
-Without balancing, the model defaulted to predicting 
-"Active" for everyone — achieving 79% accuracy while 
-catching zero churned customers. This is the Accuracy 
-Paradox — high accuracy, zero business value.
+The target is derived from full-period Recency (>180 days), while predictors such as Frequency, Monetary and Average Order Value are also calculated over that same period. The predictors therefore contain information from the period used to assign the target. Excluding Recency alone does **not** remove this temporal leakage.
 
----
+The reported test-split metrics describe how well the classifier reproduces these retrospective labels. They do **not** measure its ability to predict which currently active customer will churn in the future.
 
-## Project Structure
+## Results and interpretation
+
+- The cleaned analysis contains **397,884 transactions** and **4,338 customers**.
+- The 180-day rule labels customers based on their inactivity within the dataset's observation period.
+- In the exploratory classification split, Logistic Regression achieved **93% recall** and **37% precision** for the historical inactivity class.
+- The low precision means many records flagged by the classifier were not labelled inactive. More importantly, neither metric establishes future predictive performance because of the feature/target time overlap.
+
+These figures are descriptive results from this dataset and modelling setup, not expected performance on new or current customers.
+
+## Business implications
+
+The RFM segments can help a business think about differentiated customer engagement:
+
+- **High-value and loyal customers:** consider loyalty benefits and relevant product recommendations.
+- **Customers with declining engagement:** investigate changes in purchase frequency and recency.
+- **Historically inactive customers:** analyse their past purchase patterns to understand possible reasons for inactivity.
+
+These are hypotheses for further investigation, not live campaign instructions. The dataset covers 2010–2011, so the findings should not be treated as a current customer list or used to contact customers.
+
+## How to run
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/vaishnavisingh095/Customer-Intelligence-Churn-Analytics.git
+cd Customer-Intelligence-Churn-Analytics
+```
+
+### 2. Create and activate a virtual environment (recommended)
+
+```bash
+python -m venv .venv
+```
+
+On macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows:
+
+```bash
+.venv\\Scripts\\activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Run the notebooks in order
+
+Open Jupyter Notebook or JupyterLab and run:
+
+1. `01_Data_Loading.ipynb`
+2. `02_Data_Cleaning.ipynb`
+3. `03_RFM_Customer_Analysis.ipynb`
+4. `04_Churn_Prediction_Model.ipynb`
+
+The notebooks expect the project data files to be in the `data/` directory, as referenced by their relative paths.
+
+## Repository structure
 
 ```text
 Customer-Intelligence-Churn-Analytics/
-│
 ├── README.md
 ├── requirements.txt
-├── .gitignore
-│
 ├── data/
-│   ├── OnlineRetail.xlsx
-│   ├── online_retail_clean.csv
-│   └── customer_rfm_analysis.csv
-│
 ├── notebooks/
 │   ├── 01_Data_Loading.ipynb
 │   ├── 02_Data_Cleaning.ipynb
 │   ├── 03_RFM_Customer_Analysis.ipynb
 │   └── 04_Churn_Prediction_Model.ipynb
-│
 ├── images/
-│   ├── segment_distribution.png
-│   ├── frequency_vs_monetary.png
-│   ├── churn_by_segment.png
-│   ├── feature_importance.png
-│   └── confusion_matrix.png
-│
 └── outputs/
 ```
 
-## 🔬 Methodology
+## Tools and libraries
 
-### 1. Data Cleaning
-- Removed rows with missing Customer IDs (guest checkouts 
-  — unusable for customer-level analysis)
-- Removed negative quantities (product returns)
-- Removed zero-price transactions (data entry errors)
-- Result: 397,884 clean rows from 541,909 original 
-  (~26% removed, all justified)
+- **Python** — analysis and modelling
+- **Pandas, NumPy** — data cleaning and feature engineering
+- **Matplotlib, Seaborn** — visualisation
+- **Scikit-learn** — classification and evaluation
+- **Jupyter** — interactive analysis
 
-### 2. RFM Feature Engineering
-Created three behavioral features per customer:
-- **Recency** → Days since last purchase 
-  (using dataset snapshot date, not today's date — 
-  to keep analysis within the dataset's own time period)
-- **Frequency** → Count of unique invoices
-- **Monetary** → Sum of Quantity × UnitPrice
+## Limitations and next steps
 
-### 3. RFM Scoring & Segmentation
-- Applied quantile-based scoring (pd.qcut) — 5 buckets 
-  per metric
-- Recency scoring reversed (lower days = better score)
-- 7 named segments: VIP, Loyal, Potential Loyalist, 
-  At Risk, Need Attention
+- The dataset covers **2010–2011** and may not represent current customer behaviour.
+- Removing transactions without Customer IDs means guest purchases are not represented in customer-level segmentation.
+- The 180-day inactivity threshold is an assumption, not a validated business churn definition.
+- The current classifier is retrospective and has temporal leakage because its predictors and target use the same observation period.
+- The current customer-level RFM export does not retain the transaction-level dates needed to rebuild historical feature windows.
 
-### 4. Retrospective Churn Classification (Not a Forecast)
-- Historical label: full-period Recency > 180 days
-- Predictors: full-period Frequency, Monetary and AvgOrderValue
-- These predictors overlap the label's observation period; temporal leakage remains possible even though Recency itself is excluded
-- Logistic Regression and Random Forest are compared as exploratory classifiers
+**Next step for a valid predictive model:** return to dated transaction-level data, choose a historical cutoff, calculate features using only transactions before that cutoff, and define churn using a separate future outcome window. Evaluate the model on a later chronological holdout and compare it with a simple baseline before making operational claims.
 
-### 5. Evaluation and Interpretation
-The balanced Logistic Regression test split reports 93% recall and 37% precision for the churn class. This means it catches many records labelled churned, but most positive flags are false positives. These metrics must not be presented as future-churn performance or used to target customers operationally. A time-based feature/label redesign is required before making predictive claims.
+## Author
 
----
+**Vaishnavi Singh**  
+Aspiring Product Analyst | Business Analyst
 
-## 📊 Key Findings
+Interested in using data to understand customer behaviour and support better business decisions.
 
-| Finding | Detail |
-|---------|--------|
-| Highest churn segment | Need Attention (62% churn rate) |
-| Safest segments | VIP + Loyal (~0% churn) |
-| Historical churn-labelled records caught | 171 out of 183 (93% recall; 37% precision) |
-| Strongest churn predictor | Monetary Value (~45% importance) |
-| False positives | 292 active records flagged in the retrospective test split; not validated campaign targets |
-| Revenue insight | Mean spend ₹2,054 vs median ₹674 → right-skewed, few customers drive disproportionate revenue |
-
----
-
-## 💼 Business Recommendations
-
-### 1. Urgent: Retain Need Attention Segment (62% churn)
-Launch personalized retention campaigns immediately — 
-targeted coupons, early product access, loyalty rewards. 
-Every day without action increases permanent loss risk.
-
-### 2. Win-Back: Target 171 Model-Identified Churned Customers
-Prioritize by Monetary value — highest spenders first. 
-Personalized "We miss you" emails with exclusive offers. 
-Even recovering 30% represents significant revenue.
-
-### 3. Opportunity: Engage 292 False Positive Customers
-These active customers show behavioral patterns similar 
-to churned customers. A low-cost engagement campaign 
-(recommendations, reward points) now prevents them from 
-becoming actual churned customers later — turning a 
-model limitation into a proactive business opportunity.
-
----
-
-## 🛠️ Technologies Used
-
-| Tool | Purpose |
-|------|---------|
-| Python | Core analysis |
-| Pandas | Data manipulation |
-| NumPy | Numerical operations |
-| Matplotlib + Seaborn | Visualizations |
-| Scikit-learn | ML models + evaluation |
-| Jupyter Notebook | Development environment |
-
----
-
-## 🚀 How To Run
-
-1. Clone the repository
-git clone <repository-link>
-
-2. Install required libraries
-pip install -r requirements.txt
-
-3. Run notebooks in order:
-   01_Data_Loading → 02_Data_Cleaning → 
-   03_RFM_Customer_Analysis → 04_Churn_Prediction_Model
-
----
-
-## ⚠️ Limitations
-
-- Dataset covers 2010–2011 only — methodology remains 
-  valid and replicable on current data
-- ~25% of transactions excluded due to missing Customer IDs 
-  (guest checkouts — not usable for customer-level analysis)
-- Churn threshold (180 days) is based on data distribution, not a confirmed business definition
-- The current churn classifier uses full-period customer aggregates to classify a full-period recency label; it is retrospective and may contain temporal leakage
-- A forward-looking model requires transaction-level dated features before a cutoff and a churn label measured only after that cutoff
-- RFM scoring groups customers into 5 buckets — two 
-  customers with identical scores may still behave 
-  differently in reality
-
----
-
-## 👩‍💻 About Me
-
-**Vaishnavi Singh**
-Aspiring Product Analyst | Business Analyst 
-
-Passionate about transforming raw customer data into 
-decisions that actually matter to a business. This project 
-reflects my approach: understand the business problem first, 
-make every analytical decision with a clear reason, and 
-communicate findings in plain language.
-
-📧 vaishnavisingh7989@gmail.com
-💼 https://www.linkedin.com/in/vaishnavisingh0/
+- [LinkedIn](https://www.linkedin.com/in/vaishnavisingh0/)
+- [Email](mailto:vaishnavisingh7989@gmail.com)
